@@ -1,33 +1,47 @@
-import { useEffect, useState } from "react";
-import NoteForm from "./components/NoteForm";
-import NotesList from "./components/NotesList";
-const App = () => {
-  const [notes, setNotes] = useState(() => {
-    return JSON.parse(localStorage.getItem("notes")) || [];
-  });
-  const deleteNote = (id) => {
-    const confirmDeleteNote = confirm(
-      `Are you sure you want to delete note with id ${id}?`
-    );
+import { useEffect, useRef, useState } from "react";
+import TimerDisplay from "./timer/TimerDisplay";
+import TimerControllers from "./timer/TimerControllers";
 
-    if (confirmDeleteNote) {
-      setNotes(notes.filter((note) => note.id !== id));
-    }
-  };
+function App() {
+  const timerRef = useRef(null);
+  const [time, setTime] = useState(() => {
+    return Number(localStorage.getItem("time")) || 0;
+  });
+  const [isRunning, setIsRunning] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("notes", JSON.stringify(notes));
-  }, [notes]);
-  return (
-    <div className="max-w-lg mx-auto mt-10 p-6 shadow-gray-100 border border-gray-300 rounded-lg shadow-lg">
-      <h1 className="text-xl font-semibold mb-4 text-center text-gray-400">
-        Notes App
-      </h1>
+    localStorage.setItem("time", JSON.stringify(time));
+  }, [time]);
+  const togglerTimer = () => {
+    if (isRunning) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    } else {
+      timerRef.current = setInterval(() => {
+        setTime((prevTime) => prevTime + 1);
+      }, 1000);
+    }
 
-      <NoteForm notes={notes} setNotes={setNotes} />
-      <NotesList notes={notes} deleteNote={deleteNote} />
+    setIsRunning(!isRunning);
+  };
+
+  const resetTimer = () => {
+    clearInterval(timerRef.current);
+    setTime(0);
+    setIsRunning(false);
+    timerRef.current = null;
+    localStorage.removeItem("time");
+  };
+  return (
+    <div className="max-w-md mx-auto mt-10 p-10 bg-gray-100 rounded-lg shadow-lg shadow-gray-200 ">
+      <TimerDisplay time={time} />
+      <TimerControllers
+        isRunning={isRunning}
+        resetTimer={resetTimer}
+        togglerTimer={togglerTimer}
+      />
     </div>
   );
-};
+}
 
 export default App;
