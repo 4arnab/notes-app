@@ -1,4 +1,5 @@
 import React from "react";
+import Note from "./Note";
 
 function NotesList({ notes, deleteNote }) {
   if (notes.length === 0)
@@ -11,35 +12,7 @@ function NotesList({ notes, deleteNote }) {
   return (
     <div className="mt-4">
       {notes.map((note) => (
-        <div
-          className={`"rounded  border-l-4  shadow-gray-300 p-6 mb-4 bg-white shadow-md 
-            "`}
-          style={{
-            borderLeftColor:
-              note.priority === "low"
-                ? "red"
-                : note.priority === "medium"
-                ? "orange"
-                : "green",
-          }}
-          key={note.id}
-        >
-          <h2>{note.title}</h2>
-          <p>
-            {" "}
-            Difficulty <strong>{note.priority}</strong>
-          </p>
-          <p>
-            Note Category <strong>{note.category}</strong>
-          </p>
-          <p>{note.description}</p>
-          <button
-            className="bg-red-500 text-white py-1 px-4 rounded-md mt-2"
-            onClick={() => deleteNote(note.id)}
-          >
-            x
-          </button>
-        </div>
+        <Note note={note} deleteNote={deleteNote} key={note.id} />
       ))}
     </div>
   );
